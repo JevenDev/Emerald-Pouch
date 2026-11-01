@@ -3,6 +3,8 @@ package com.jvn.emeraldpouch.client;
 import com.jvn.emeraldpouch.EmeraldPouchMod;
 import com.jvn.emeraldpouch.network.MerchantTradeClickPayload;
 import com.jvn.emeraldpouch.pouch.PouchData;
+import com.jvn.toucanlib.client.ToucanContainerGeometry;
+import com.jvn.toucanlib.client.ToucanHudText;
 import com.jvn.toucanlib.util.ToucanResourceLocations;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -76,9 +78,6 @@ public final class PouchClientRuntime {
     private static final int MERCHANT_RESULT_SLOT_X = 220;
     private static final int MERCHANT_RESULT_SLOT_Y = 37;
     private static final int SLOT_SIZE = 16;
-    private static final Field ABSTRACT_CONTAINER_LEFT_POS_FIELD = findField(AbstractContainerScreen.class, "leftPos", "field_2776", "A");
-    private static final Field ABSTRACT_CONTAINER_TOP_POS_FIELD = findField(AbstractContainerScreen.class, "topPos", "field_2800", "B");
-    private static final Field ABSTRACT_CONTAINER_IMAGE_WIDTH_FIELD = findField(AbstractContainerScreen.class, "imageWidth", "field_2792", "c");
     private static final Field MERCHANT_TRADE_CONTAINER_FIELD = findField(MerchantMenu.class, "tradeContainer", "field_7861", "w");
     private static final Field MERCHANT_SCROLL_OFFSET_FIELD = findField(MerchantScreen.class, "scrollOff", "field_19163", "ak");
     private static final Field MERCHANT_SELECTION_HINT_FIELD = findField(MerchantContainer.class, "selectionHint", "field_7842", "e");
@@ -139,9 +138,7 @@ public final class PouchClientRuntime {
         DisplayLayout layout = computeInventoryLayout(minecraft, containerScreen, counterText);
         boolean hoverIcon = isHovered(mouseX, mouseY, layout.iconX(), layout.iconY(), HUD_ICON_SIZE, HUD_ICON_SIZE);
         boolean showInventoryText = shouldShowScreenText(containerScreen);
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(-screenLeft(containerScreen), -screenTop(containerScreen), 0.0F);
-        try {
+        ToucanContainerGeometry.inScreenSpace(guiGraphics, containerScreen, () -> {
             renderIconAndMaybeText(
                     guiGraphics,
                     minecraft,
@@ -158,9 +155,7 @@ public final class PouchClientRuntime {
             if (hoverIcon || hoverText) {
                 guiGraphics.renderTooltip(minecraft.font, buildInventoryTooltip(displayData), java.util.Optional.empty(), mouseX, mouseY);
             }
-        } finally {
-            guiGraphics.pose().popPose();
-        }
+        });
     }
 
     public static boolean onScreenMouseButtonPressedPre(Minecraft minecraft, Screen screen, double mouseX, double mouseY, int button) {
@@ -172,8 +167,8 @@ public final class PouchClientRuntime {
         }
 
         if (screen instanceof MerchantScreen merchantScreen) {
-            int rx = (int) mouseX - screenLeft(merchantScreen);
-            int ry = (int) mouseY - screenTop(merchantScreen);
+            int rx = (int) mouseX - ToucanContainerGeometry.left(merchantScreen);
+            int ry = (int) mouseY - ToucanContainerGeometry.top(merchantScreen);
             if (rx >= MERCHANT_RESULT_SLOT_X && rx < MERCHANT_RESULT_SLOT_X + SLOT_SIZE
                     && ry >= MERCHANT_RESULT_SLOT_Y && ry < MERCHANT_RESULT_SLOT_Y + SLOT_SIZE
                     && merchantScreen.getMenu().getSlot(2).hasItem()) {
@@ -242,8 +237,8 @@ public final class PouchClientRuntime {
             return;
         }
 
-        int relativeX = (int) mouseX - screenLeft(merchantScreen);
-        int relativeY = (int) mouseY - screenTop(merchantScreen);
+        int relativeX = (int) mouseX - ToucanContainerGeometry.left(merchantScreen);
+        int relativeY = (int) mouseY - ToucanContainerGeometry.top(merchantScreen);
         if (relativeX < MERCHANT_TRADE_BUTTON_X || relativeX >= MERCHANT_TRADE_BUTTON_X + MERCHANT_TRADE_BUTTON_WIDTH) {
             return;
         }
@@ -289,8 +284,8 @@ public final class PouchClientRuntime {
                 player.getMainArm()
         );
 
-        int mouseX = scaledMouseX(minecraft);
-        int mouseY = scaledMouseY(minecraft);
+        int mouseX = ToucanContainerGeometry.mouseX(minecraft);
+        int mouseY = ToucanContainerGeometry.mouseY(minecraft);
         if (!isHovered(mouseX, mouseY, layout.iconX(), layout.iconY(), HUD_ICON_SIZE, HUD_ICON_SIZE)) {
             return false;
         }
@@ -311,8 +306,8 @@ public final class PouchClientRuntime {
             HumanoidArm mainArm
     ) {
         DisplayLayout layout = computeHudLayout(minecraft, guiGraphics.guiWidth(), guiGraphics.guiHeight(), counterText, mainArm);
-        int mouseX = scaledMouseX(minecraft);
-        int mouseY = scaledMouseY(minecraft);
+        int mouseX = ToucanContainerGeometry.mouseX(minecraft);
+        int mouseY = ToucanContainerGeometry.mouseY(minecraft);
         boolean hoverIcon = isHovered(mouseX, mouseY, layout.iconX(), layout.iconY(), HUD_ICON_SIZE, HUD_ICON_SIZE);
         renderIconAndMaybeText(
                 guiGraphics,
@@ -359,11 +354,7 @@ public final class PouchClientRuntime {
     }
 
     private static void drawOutlinedText(GuiGraphics guiGraphics, Minecraft minecraft, String text, int x, int y, int color) {
-        guiGraphics.drawString(minecraft.font, text, x + 1, y, 0, false);
-        guiGraphics.drawString(minecraft.font, text, x - 1, y, 0, false);
-        guiGraphics.drawString(minecraft.font, text, x, y + 1, 0, false);
-        guiGraphics.drawString(minecraft.font, text, x, y - 1, 0, false);
-        guiGraphics.drawString(minecraft.font, text, x, y, color, false);
+        ToucanHudText.drawOutlinedString(guiGraphics, minecraft.font, text, x, y, color, 0xFF000000);
     }
 
     private static boolean isHovered(int mouseX, int mouseY, int x, int y, int width, int height) {
@@ -415,8 +406,8 @@ public final class PouchClientRuntime {
             return computeMerchantLayout(minecraft, merchantScreen, counterText);
         }
 
-        int iconX = screenLeft(screen) + screenImageWidth(screen) - INVENTORY_ICON_RIGHT_MARGIN - HUD_ICON_SIZE;
-        int iconY = screenTop(screen) + INVENTORY_ICON_TOP_MARGIN;
+        int iconX = ToucanContainerGeometry.left(screen) + ToucanContainerGeometry.width(screen) - INVENTORY_ICON_RIGHT_MARGIN - HUD_ICON_SIZE;
+        int iconY = ToucanContainerGeometry.top(screen) + INVENTORY_ICON_TOP_MARGIN;
         int textWidth = minecraft.font.width(counterText);
         int textX = iconX - TEXT_ICON_GAP - textWidth;
         int textY = iconY + (HUD_ICON_SIZE - minecraft.font.lineHeight) / 2 + INVENTORY_TEXT_Y_OFFSET;
@@ -424,16 +415,16 @@ public final class PouchClientRuntime {
     }
 
     private static DisplayLayout computeMerchantLayout(Minecraft minecraft, MerchantScreen screen, String counterText) {
-        int iconX = screenLeft(screen) + screenImageWidth(screen) - MERCHANT_POSITION_1_ICON_RIGHT_MARGIN - HUD_ICON_SIZE;
-        int iconY = screenTop(screen) + MERCHANT_POSITION_1_ICON_TOP_MARGIN;
+        int iconX = ToucanContainerGeometry.left(screen) + ToucanContainerGeometry.width(screen) - MERCHANT_POSITION_1_ICON_RIGHT_MARGIN - HUD_ICON_SIZE;
+        int iconY = ToucanContainerGeometry.top(screen) + MERCHANT_POSITION_1_ICON_TOP_MARGIN;
 
         if (PouchClientSettings.merchantPosition() == PouchClientSettings.MerchantPosition.POSITION_2) {
             Slot resultSlot = screen.getMenu().getSlot(2);
-            int resultSlotRight = screenLeft(screen) + resultSlot.x + SLOT_SIZE;
-            int containerRight = screenLeft(screen) + screenImageWidth(screen);
+            int resultSlotRight = ToucanContainerGeometry.left(screen) + resultSlot.x + SLOT_SIZE;
+            int containerRight = ToucanContainerGeometry.left(screen) + ToucanContainerGeometry.width(screen);
             int gapWidth = Math.max(0, containerRight - resultSlotRight);
             iconX = resultSlotRight + Math.max(0, (gapWidth - HUD_ICON_SIZE) / 2);
-            iconY = screenTop(screen) + resultSlot.y;
+            iconY = ToucanContainerGeometry.top(screen) + resultSlot.y;
         }
 
         int textWidth = minecraft.font.width(counterText);
@@ -443,8 +434,8 @@ public final class PouchClientRuntime {
     }
 
     private static DisplayLayout computePlayerInventoryLayout(Minecraft minecraft, InventoryScreen screen, String counterText) {
-        int defaultIconX = screenLeft(screen) + screenImageWidth(screen) - INVENTORY_ICON_RIGHT_MARGIN - HUD_ICON_SIZE;
-        int defaultIconY = screenTop(screen) + INVENTORY_ICON_TOP_MARGIN;
+        int defaultIconX = ToucanContainerGeometry.left(screen) + ToucanContainerGeometry.width(screen) - INVENTORY_ICON_RIGHT_MARGIN - HUD_ICON_SIZE;
+        int defaultIconY = ToucanContainerGeometry.top(screen) + INVENTORY_ICON_TOP_MARGIN;
 
         int iconX = defaultIconX;
         int iconY = defaultIconY;
@@ -452,13 +443,13 @@ public final class PouchClientRuntime {
         if (inventoryPosition != PouchClientSettings.InventoryPosition.POSITION_1) {
             Slot offhandSlot = findPlayerInventorySlot(screen, PLAYER_INVENTORY_OFFHAND_SLOT);
             if (offhandSlot != null) {
-                iconX = screenLeft(screen) + offhandSlot.x;
-                iconY = screenTop(screen) + offhandSlot.y - SLOT_STRIDE;
+                iconX = ToucanContainerGeometry.left(screen) + offhandSlot.x;
+                iconY = ToucanContainerGeometry.top(screen) + offhandSlot.y - SLOT_STRIDE;
                 if (inventoryPosition == PouchClientSettings.InventoryPosition.POSITION_3) {
                     Slot helmetSlot = findPlayerInventorySlot(screen, PLAYER_INVENTORY_HELMET_SLOT);
                     iconY = helmetSlot != null
-                            ? screenTop(screen) + helmetSlot.y
-                            : screenTop(screen) + offhandSlot.y - SLOT_STRIDE * 3;
+                            ? ToucanContainerGeometry.top(screen) + helmetSlot.y
+                            : ToucanContainerGeometry.top(screen) + offhandSlot.y - SLOT_STRIDE * 3;
                 }
             }
         }
@@ -525,22 +516,6 @@ public final class PouchClientRuntime {
         return showPouchText && canToggleScreenText(screen);
     }
 
-    private static int scaledMouseX(Minecraft minecraft) {
-        double screenWidth = minecraft.getWindow().getScreenWidth();
-        if (screenWidth <= 0.0D) {
-            return 0;
-        }
-        return (int) (minecraft.mouseHandler.xpos() * minecraft.getWindow().getGuiScaledWidth() / screenWidth);
-    }
-
-    private static int scaledMouseY(Minecraft minecraft) {
-        double screenHeight = minecraft.getWindow().getScreenHeight();
-        if (screenHeight <= 0.0D) {
-            return 0;
-        }
-        return (int) (minecraft.mouseHandler.ypos() * minecraft.getWindow().getGuiScaledHeight() / screenHeight);
-    }
-
     private static List<Component> buildInventoryTooltip(PouchDisplayData displayData) {
         return List.of(
                 Component.translatable("tooltip.emeraldpouch.inventory.emeralds", displayData.formattedEmeraldAmount()),
@@ -567,30 +542,6 @@ public final class PouchClientRuntime {
             return MERCHANT_SELECTION_HINT_FIELD.getInt(tradeContainer);
         } catch (IllegalAccessException exception) {
             throw new IllegalStateException("Unable to read merchant selection hint", exception);
-        }
-    }
-
-    private static int screenLeft(AbstractContainerScreen<?> screen) {
-        try {
-            return ABSTRACT_CONTAINER_LEFT_POS_FIELD.getInt(screen);
-        } catch (IllegalAccessException exception) {
-            throw new IllegalStateException("Unable to read container screen left position", exception);
-        }
-    }
-
-    private static int screenTop(AbstractContainerScreen<?> screen) {
-        try {
-            return ABSTRACT_CONTAINER_TOP_POS_FIELD.getInt(screen);
-        } catch (IllegalAccessException exception) {
-            throw new IllegalStateException("Unable to read container screen top position", exception);
-        }
-    }
-
-    private static int screenImageWidth(AbstractContainerScreen<?> screen) {
-        try {
-            return ABSTRACT_CONTAINER_IMAGE_WIDTH_FIELD.getInt(screen);
-        } catch (IllegalAccessException exception) {
-            throw new IllegalStateException("Unable to read container screen width", exception);
         }
     }
 
