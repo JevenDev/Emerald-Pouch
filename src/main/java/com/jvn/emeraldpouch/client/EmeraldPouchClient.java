@@ -146,7 +146,7 @@ public final class EmeraldPouchClient {
 
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
-        if (player == null || minecraft.level == null
+        if (player == null || minecraft.level == null || !EmeraldPouchClientConfig.showHotbarPouch()
                 || !PouchHudVisibility.isVisible(player.isSpectator(), minecraft.options.hideGui)) {
             return;
         }
@@ -167,7 +167,7 @@ public final class EmeraldPouchClient {
 
     public static void onContainerRenderForeground(ContainerScreenEvent.Render.Foreground event) {
         AbstractContainerScreen<?> containerScreen = event.getContainerScreen();
-        if (!(containerScreen instanceof InventoryScreen || containerScreen instanceof MerchantScreen)) {
+        if (!shouldShowContainerPouch(containerScreen)) {
             return;
         }
 
@@ -227,7 +227,7 @@ public final class EmeraldPouchClient {
         }
 
         if (!(event.getScreen() instanceof AbstractContainerScreen<?> containerScreen)
-                || !(containerScreen instanceof InventoryScreen || containerScreen instanceof MerchantScreen)) {
+                || !shouldShowContainerPouch(containerScreen)) {
             return;
         }
 
@@ -297,7 +297,7 @@ public final class EmeraldPouchClient {
         }
 
         Player player = minecraft.player;
-        if (player == null || minecraft.level == null || player.isSpectator()) {
+        if (player == null || minecraft.level == null || player.isSpectator() || !EmeraldPouchClientConfig.showHotbarPouch()) {
             return;
         }
 
@@ -402,6 +402,11 @@ public final class EmeraldPouchClient {
         guiGraphics.drawString(minecraft.font, text, x, y + 1, 0, false);
         guiGraphics.drawString(minecraft.font, text, x, y - 1, 0, false);
         guiGraphics.drawString(minecraft.font, text, x, y, color, false);
+    }
+
+    private static boolean shouldShowContainerPouch(AbstractContainerScreen<?> screen) {
+        return screen instanceof MerchantScreen
+                || (screen instanceof InventoryScreen && EmeraldPouchClientConfig.showInventoryPouch());
     }
 
     private static boolean isHovered(int mouseX, int mouseY, int x, int y, int width, int height) {

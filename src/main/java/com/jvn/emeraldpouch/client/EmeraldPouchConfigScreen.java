@@ -12,11 +12,15 @@ public class EmeraldPouchConfigScreen extends Screen {
     private static final Component TITLE = Component.translatable("modmenu.nameTranslation.emeraldpouch");
     private static final Component HUD_POSITION_LABEL = Component.translatable("emeraldpouch.configuration.hud_position");
     private static final Component HUD_ICON_COLOR_LABEL = Component.translatable("emeraldpouch.configuration.hud_icon_color");
+    private static final Component SHOW_HOTBAR_POUCH_LABEL = Component.translatable("emeraldpouch.configuration.show_hotbar_pouch");
+    private static final Component SHOW_INVENTORY_POUCH_LABEL = Component.translatable("emeraldpouch.configuration.show_inventory_pouch");
     private static final Component SHOW_BUNDLE_COUNT_LABEL = Component.translatable("emeraldpouch.configuration.show_bundle_count_overlay");
 
     private final Screen parent;
     private EmeraldPouchClientConfig.HudPosition hudPosition;
     private EmeraldPouchClientConfig.HudIconColor hudIconColor;
+    private boolean showHotbarPouch;
+    private boolean showInventoryPouch;
     private boolean showBundleCountOverlay;
 
     public EmeraldPouchConfigScreen(Screen parent) {
@@ -24,6 +28,8 @@ public class EmeraldPouchConfigScreen extends Screen {
         this.parent = parent;
         this.hudPosition = EmeraldPouchClientConfig.hudPosition();
         this.hudIconColor = EmeraldPouchClientConfig.hudIconColor();
+        this.showHotbarPouch = EmeraldPouchClientConfig.showHotbarPouch();
+        this.showInventoryPouch = EmeraldPouchClientConfig.showInventoryPouch();
         this.showBundleCountOverlay = EmeraldPouchClientConfig.showBundleCountOverlay();
     }
 
@@ -59,11 +65,23 @@ public class EmeraldPouchConfigScreen extends Screen {
                                 (button, value) -> this.hudIconColor = value)
         );
 
+        this.addRenderableWidget(
+                CycleButton.onOffBuilder(showHotbarPouch)
+                        .create(centerX - controlWidth / 2, top + 84, controlWidth, 20, SHOW_HOTBAR_POUCH_LABEL,
+                                (button, value) -> this.showHotbarPouch = value)
+        );
+
+        this.addRenderableWidget(
+                CycleButton.onOffBuilder(showInventoryPouch)
+                        .create(centerX - controlWidth / 2, top + 112, controlWidth, 20, SHOW_INVENTORY_POUCH_LABEL,
+                                (button, value) -> this.showInventoryPouch = value)
+        );
+
         this.addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> onDone())
-                .bounds(centerX - buttonWidth - 4, top + 100, buttonWidth, 20)
+                .bounds(centerX - buttonWidth - 4, top + 148, buttonWidth, 20)
                 .build());
         this.addRenderableWidget(Button.builder(Component.translatable("gui.cancel"), button -> onClose())
-                .bounds(centerX + 4, top + 100, buttonWidth, 20)
+                .bounds(centerX + 4, top + 148, buttonWidth, 20)
                 .build());
     }
 
@@ -83,6 +101,8 @@ public class EmeraldPouchConfigScreen extends Screen {
 
     private void onDone() {
         EmeraldPouchClientConfig.setHudPosition(hudPosition);
+        EmeraldPouchClientConfig.setShowHotbarPouch(showHotbarPouch);
+        EmeraldPouchClientConfig.setShowInventoryPouch(showInventoryPouch);
         EmeraldPouchClientConfig.setShowBundleCountOverlay(showBundleCountOverlay);
         EmeraldPouchClientConfig.setHudIconColor(hudIconColor);
         EmeraldPouchClientConfig.save();

@@ -61,6 +61,14 @@ public final class EmeraldPouchClientConfig {
                     "POSITION_3 = beside hotbar and flips with active main-hand side."
             )
             .defineEnum("hudPosition", HudPosition.POSITION_1);
+    private static final ForgeConfigSpec.BooleanValue SHOW_HOTBAR_POUCH = BUILDER
+            .translation("emeraldpouch.configuration.show_hotbar_pouch")
+            .comment("Show the pouch indicator beside the hotbar.")
+            .define("showHotbarPouch", true);
+    private static final ForgeConfigSpec.BooleanValue SHOW_INVENTORY_POUCH = BUILDER
+            .translation("emeraldpouch.configuration.show_inventory_pouch")
+            .comment("Show the pouch indicator in the player inventory screen.")
+            .define("showInventoryPouch", true);
     private static final ForgeConfigSpec.BooleanValue SHOW_BUNDLE_COUNT_OVERLAY = BUILDER
             .translation("emeraldpouch.configuration.show_bundle_count_overlay")
             .comment("Render total pouch count centered on top of the pouch HUD icon.")
@@ -81,6 +89,22 @@ public final class EmeraldPouchClientConfig {
 
     public static void setHudPosition(HudPosition value) {
         HUD_POSITION.set(value);
+    }
+
+    public static boolean showHotbarPouch() {
+        return SHOW_HOTBAR_POUCH.get();
+    }
+
+    public static void setShowHotbarPouch(boolean value) {
+        SHOW_HOTBAR_POUCH.set(value);
+    }
+
+    public static boolean showInventoryPouch() {
+        return SHOW_INVENTORY_POUCH.get();
+    }
+
+    public static void setShowInventoryPouch(boolean value) {
+        SHOW_INVENTORY_POUCH.set(value);
     }
 
     public static boolean showBundleCountOverlay() {
