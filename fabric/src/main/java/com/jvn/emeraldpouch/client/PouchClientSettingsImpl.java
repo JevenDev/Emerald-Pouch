@@ -19,6 +19,14 @@ public final class PouchClientSettingsImpl {
         return EmeraldPouchFabricClientConfig.merchantPosition();
     }
 
+    public static boolean showHotbarPouch() {
+        return EmeraldPouchFabricClientConfig.showHotbarPouch();
+    }
+
+    public static boolean showInventoryPouch() {
+        return EmeraldPouchFabricClientConfig.showInventoryPouch();
+    }
+
     public static boolean showBundleCountOverlay() {
         return EmeraldPouchFabricClientConfig.showBundleCountOverlay();
     }

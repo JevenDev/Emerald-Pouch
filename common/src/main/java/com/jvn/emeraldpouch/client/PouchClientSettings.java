@@ -59,6 +59,16 @@ public final class PouchClientSettings {
     }
 
     @ExpectPlatform
+    public static boolean showHotbarPouch() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static boolean showInventoryPouch() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
     public static boolean showBundleCountOverlay() {
         throw new AssertionError();
     }

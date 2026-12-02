@@ -100,7 +100,7 @@ public final class PouchClientRuntime {
 
     public static void onRenderHud(Minecraft minecraft, GuiGraphics guiGraphics) {
         Player player = minecraft.player;
-        if (player == null || minecraft.level == null
+        if (player == null || minecraft.level == null || !PouchClientSettings.showHotbarPouch()
                 || !PouchHudVisibility.isVisible(player.isSpectator(), minecraft.options.hideGui)) {
             return;
         }
@@ -120,7 +120,7 @@ public final class PouchClientRuntime {
     }
 
     public static void onContainerRenderForeground(Minecraft minecraft, AbstractContainerScreen<?> containerScreen, GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        if (!(containerScreen instanceof InventoryScreen || containerScreen instanceof MerchantScreen)) {
+        if (!shouldShowContainerPouch(containerScreen)) {
             return;
         }
 
@@ -178,7 +178,7 @@ public final class PouchClientRuntime {
         }
 
         if (!(screen instanceof AbstractContainerScreen<?> containerScreen)
-                || !(containerScreen instanceof InventoryScreen || containerScreen instanceof MerchantScreen)) {
+                || !shouldShowContainerPouch(containerScreen)) {
             return true;
         }
 
@@ -267,7 +267,7 @@ public final class PouchClientRuntime {
         }
 
         Player player = minecraft.player;
-        if (player == null || minecraft.level == null || player.isSpectator()) {
+        if (player == null || minecraft.level == null || player.isSpectator() || !PouchClientSettings.showHotbarPouch()) {
             return false;
         }
 
@@ -498,6 +498,11 @@ public final class PouchClientRuntime {
     private static void togglePouchTextVisibility(Minecraft minecraft) {
         showPouchText = !showPouchText;
         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+    }
+
+    private static boolean shouldShowContainerPouch(AbstractContainerScreen<?> screen) {
+        return screen instanceof MerchantScreen
+                || (screen instanceof InventoryScreen && PouchClientSettings.showInventoryPouch());
     }
 
     private static boolean canToggleScreenText(AbstractContainerScreen<?> screen) {

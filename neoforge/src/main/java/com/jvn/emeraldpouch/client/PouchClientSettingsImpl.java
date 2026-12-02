@@ -30,6 +30,14 @@ public final class PouchClientSettingsImpl {
         };
     }
 
+    public static boolean showHotbarPouch() {
+        return EmeraldPouchClientConfig.showHotbarPouch();
+    }
+
+    public static boolean showInventoryPouch() {
+        return EmeraldPouchClientConfig.showInventoryPouch();
+    }
+
     public static boolean showBundleCountOverlay() {
         return EmeraldPouchClientConfig.showBundleCountOverlay();
     }

@@ -52,6 +52,14 @@ public final class EmeraldPouchFabricClientConfig {
         return data.merchantPosition;
     }
 
+    public static boolean showHotbarPouch() {
+        return data.showHotbarPouch;
+    }
+
+    public static boolean showInventoryPouch() {
+        return data.showInventoryPouch;
+    }
+
     public static boolean showBundleCountOverlay() {
         return data.showBundleCountOverlay;
     }
@@ -64,6 +72,8 @@ public final class EmeraldPouchFabricClientConfig {
             PouchClientSettings.HudPosition hudPosition,
             PouchClientSettings.InventoryPosition inventoryPosition,
             PouchClientSettings.MerchantPosition merchantPosition,
+            boolean showHotbarPouch,
+            boolean showInventoryPouch,
             boolean showBundleCountOverlay,
             PouchClientSettings.HudIconColor hudIconColor
     ) {
@@ -71,6 +81,8 @@ public final class EmeraldPouchFabricClientConfig {
         updated.hudPosition = hudPosition;
         updated.inventoryPosition = inventoryPosition;
         updated.merchantPosition = merchantPosition;
+        updated.showHotbarPouch = showHotbarPouch;
+        updated.showInventoryPouch = showInventoryPouch;
         updated.showBundleCountOverlay = showBundleCountOverlay;
         updated.hudIconColor = hudIconColor;
         data = sanitize(updated);
@@ -99,6 +111,8 @@ public final class EmeraldPouchFabricClientConfig {
         if (raw.merchantPosition != null) {
             sanitized.merchantPosition = raw.merchantPosition;
         }
+        sanitized.showHotbarPouch = raw.showHotbarPouch;
+        sanitized.showInventoryPouch = raw.showInventoryPouch;
         sanitized.showBundleCountOverlay = raw.showBundleCountOverlay;
         if (raw.hudIconColor != null) {
             sanitized.hudIconColor = raw.hudIconColor;
@@ -110,6 +124,8 @@ public final class EmeraldPouchFabricClientConfig {
         private PouchClientSettings.HudPosition hudPosition = PouchClientSettings.HudPosition.POSITION_1;
         private PouchClientSettings.InventoryPosition inventoryPosition = PouchClientSettings.InventoryPosition.POSITION_1;
         private PouchClientSettings.MerchantPosition merchantPosition = PouchClientSettings.MerchantPosition.POSITION_1;
+        private boolean showHotbarPouch = true;
+        private boolean showInventoryPouch = true;
         private boolean showBundleCountOverlay;
         private PouchClientSettings.HudIconColor hudIconColor = PouchClientSettings.HudIconColor.EMERALD;
     }

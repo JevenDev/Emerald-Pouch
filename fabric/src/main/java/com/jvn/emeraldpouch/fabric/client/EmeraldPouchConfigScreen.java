@@ -4,18 +4,21 @@ import com.jvn.emeraldpouch.client.PouchClientSettings;
 import com.jvn.emeraldpouch.config.EmeraldPouchFabricClientConfig;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 public final class EmeraldPouchConfigScreen extends Screen {
     private static final int BUTTON_WIDTH = 260;
     private static final int BUTTON_HEIGHT = 20;
-    private static final int BUTTON_SPACING = 24;
+    private static final int BUTTON_SPACING = 22;
 
     private final Screen parent;
     private PouchClientSettings.HudPosition hudPosition;
     private PouchClientSettings.InventoryPosition inventoryPosition;
     private PouchClientSettings.MerchantPosition merchantPosition;
+    private boolean showHotbarPouch;
+    private boolean showInventoryPouch;
     private boolean showBundleCountOverlay;
     private PouchClientSettings.HudIconColor hudIconColor;
 
@@ -25,6 +28,8 @@ public final class EmeraldPouchConfigScreen extends Screen {
         this.hudPosition = EmeraldPouchFabricClientConfig.hudPosition();
         this.inventoryPosition = EmeraldPouchFabricClientConfig.inventoryPosition();
         this.merchantPosition = EmeraldPouchFabricClientConfig.merchantPosition();
+        this.showHotbarPouch = EmeraldPouchFabricClientConfig.showHotbarPouch();
+        this.showInventoryPouch = EmeraldPouchFabricClientConfig.showInventoryPouch();
         this.showBundleCountOverlay = EmeraldPouchFabricClientConfig.showBundleCountOverlay();
         this.hudIconColor = EmeraldPouchFabricClientConfig.hudIconColor();
     }
@@ -34,7 +39,8 @@ public final class EmeraldPouchConfigScreen extends Screen {
         super.init();
 
         int left = (this.width - BUTTON_WIDTH) / 2;
-        int top = this.height / 4;
+        int footerOffset = BUTTON_SPACING * 7 + 4;
+        int top = Math.min(this.height / 4, this.height - footerOffset - BUTTON_HEIGHT - 6);
 
         this.addRenderableWidget(Button.builder(hudPositionMessage(), button -> {
             this.hudPosition = cycle(this.hudPosition, PouchClientSettings.HudPosition.values());
@@ -61,7 +67,17 @@ public final class EmeraldPouchConfigScreen extends Screen {
             button.setMessage(hudIconColorMessage());
         }).bounds(left, top + BUTTON_SPACING * 4, BUTTON_WIDTH, BUTTON_HEIGHT).build());
 
-        int footerY = top + BUTTON_SPACING * 6;
+        this.addRenderableWidget(CycleButton.onOffBuilder(this.showHotbarPouch)
+                .create(left, top + BUTTON_SPACING * 5, BUTTON_WIDTH, BUTTON_HEIGHT,
+                        Component.translatable("emeraldpouch.configuration.show_hotbar_pouch"),
+                        (button, value) -> this.showHotbarPouch = value));
+
+        this.addRenderableWidget(CycleButton.onOffBuilder(this.showInventoryPouch)
+                .create(left, top + BUTTON_SPACING * 6, BUTTON_WIDTH, BUTTON_HEIGHT,
+                        Component.translatable("emeraldpouch.configuration.show_inventory_pouch"),
+                        (button, value) -> this.showInventoryPouch = value));
+
+        int footerY = top + footerOffset;
         int actionWidth = (BUTTON_WIDTH - 10) / 2;
         this.addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> saveAndClose())
                 .bounds(left, footerY, actionWidth, BUTTON_HEIGHT)
@@ -97,6 +113,8 @@ public final class EmeraldPouchConfigScreen extends Screen {
                 this.hudPosition,
                 this.inventoryPosition,
                 this.merchantPosition,
+                this.showHotbarPouch,
+                this.showInventoryPouch,
                 this.showBundleCountOverlay,
                 this.hudIconColor
         );

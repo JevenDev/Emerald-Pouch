@@ -114,6 +114,14 @@ public final class EmeraldPouchClientConfig {
                     "POSITION_2 = centered between the trade output slot and the right edge of the container."
             )
             .defineEnum("merchantPosition", MerchantPosition.POSITION_1);
+    private static final ModConfigSpec.BooleanValue SHOW_HOTBAR_POUCH = BUILDER
+            .translation("emeraldpouch.configuration.show_hotbar_pouch")
+            .comment("Show the pouch indicator beside the hotbar.")
+            .define("showHotbarPouch", true);
+    private static final ModConfigSpec.BooleanValue SHOW_INVENTORY_POUCH = BUILDER
+            .translation("emeraldpouch.configuration.show_inventory_pouch")
+            .comment("Show the pouch indicator in the player inventory screen.")
+            .define("showInventoryPouch", true);
     private static final ModConfigSpec.BooleanValue SHOW_BUNDLE_COUNT_OVERLAY = BUILDER
             .translation("emeraldpouch.configuration.show_bundle_count_overlay")
             .comment("Render total pouch count centered on top of the pouch HUD icon.")
@@ -138,6 +146,14 @@ public final class EmeraldPouchClientConfig {
 
     public static MerchantPosition merchantPosition() {
         return MERCHANT_POSITION.get();
+    }
+
+    public static boolean showHotbarPouch() {
+        return SHOW_HOTBAR_POUCH.get();
+    }
+
+    public static boolean showInventoryPouch() {
+        return SHOW_INVENTORY_POUCH.get();
     }
 
     public static boolean showBundleCountOverlay() {
